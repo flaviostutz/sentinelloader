@@ -79,6 +79,25 @@ class Sentinel2Loader:
             elif productLevel=='1C':
                 resolutionDownload = '10m'
 
+        # Normalize common names for sun/view angle layers to the file names used in Sentinel-2 metadata
+        angleBands = {
+            'SUN_ZENITH': 'SUN_ZENITH_ANG',
+            'SUN_AZIMUTH': 'SUN_AZIMUTH_ANG',
+            'VIEW_ZENITH': 'VIEW_ZENITH_ANG',
+            'VIEW_AZIMUTH': 'VIEW_AZIMUTH_ANG',
+            'SUN_ZENITH_ANG': 'SUN_ZENITH_ANG',
+            'SUN_AZIMUTH_ANG': 'SUN_AZIMUTH_ANG',
+            'VIEW_ZENITH_ANG': 'VIEW_ZENITH_ANG',
+            'VIEW_AZIMUTH_ANG': 'VIEW_AZIMUTH_ANG',
+            'VIEW_ZENITH_MEAN': 'VIEW_ZENITH_ANG',
+            'VIEW_AZIMUTH_MEAN': 'VIEW_AZIMUTH_ANG',
+            'MEAN_VIEW_ZENITH': 'VIEW_ZENITH_ANG',
+            'MEAN_VIEW_AZIMUTH': 'VIEW_AZIMUTH_ANG',
+        }
+        if bandName.upper() in angleBands:
+            bandName = angleBands[bandName.upper()]
+        if productLevel == '2A' and bandName in ('SUN_ZENITH_ANG', 'SUN_AZIMUTH_ANG', 'VIEW_ZENITH_ANG', 'VIEW_AZIMUTH_ANG'):
+            resolutionDownload = '10m'
         logger.debug("Querying API for candidate tiles")
 
         bbox = rasterio.features.bounds(geoPolygon)
